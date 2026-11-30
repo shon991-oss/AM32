@@ -265,7 +265,9 @@ void EXINT15_4_IRQHandler(void)
 #if defined(SEQURE_4IN1_F421)
     if ((EXINT->intsts & EXINT_LINE_4) != (uint32_t)RESET) {
         EXINT->intsts = EXINT_LINE_4;
-        /* Return to the main loop, which immediately re-enters deep sleep. */
+        EXINT->inten &= ~EXINT_LINE_4;
+        /* Discard this wake packet and mask further edges for a stable
+         * low-current measurement until reset. */
     }
 #endif
     if ((EXINT->intsts & EXINT_LINE_15) != (uint32_t)RESET) {
