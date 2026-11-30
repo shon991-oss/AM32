@@ -2,7 +2,7 @@ name: CI Build Linux
 
 on: 
   push:
-    branches: ["main"]
+    branches: ["main", "experimental/f421-dshot-deepsleep"]
     tags:
       - 'v[0-9]+.[0-9]+'
   pull_request:
