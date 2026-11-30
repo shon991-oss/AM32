@@ -1946,6 +1946,16 @@ static void checkDeviceInfo(void)
 
 int main(void)
 {
+#if defined(SEQURE_4IN1_F421)
+    /* Dedicated, non-operational current-measurement image. */
+    initAfterJump();
+    system_clock_config();
+    f421DeepSleepCurrentTest();
+    while (1) {
+        pwc_deep_sleep_mode_enter(PWC_DEEP_SLEEP_ENTER_WFI);
+    }
+#endif
+
 
 #ifdef NXP
     initCorePeripherals();
