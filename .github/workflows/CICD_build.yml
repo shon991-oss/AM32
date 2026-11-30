@@ -46,10 +46,10 @@ jobs:
         run: |
           if [ "$RUNNER_OS" == "Linux" ]; then
             make arm_sdk_install
-            make -j8
+            make -j8 SEQURE_4IN1_F421
           elif [ "$RUNNER_OS" == "Windows" ]; then
             make arm_sdk_install
-            tools/windows/make/bin/make
+            tools/windows/make/bin/make SEQURE_4IN1_F421
           fi
 
       - name: Archive build
