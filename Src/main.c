@@ -1951,9 +1951,7 @@ int main(void)
     initAfterJump();
     system_clock_config();
     f421DeepSleepCurrentTest();
-    while (1) {
-        pwc_deep_sleep_mode_enter(PWC_DEEP_SLEEP_ENTER_WFI);
-    }
+    while (1) { }
 #endif
 
 
