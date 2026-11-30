@@ -1,6 +1,7 @@
 name: CI Build Linux
 
 # Trigger the experimental F421 deep-sleep build on branch pushes.
+# Build trigger refresh: 2026-11-30
 on: 
   push:
     branches: ["main", "experimental/f421-dshot-deepsleep"]
