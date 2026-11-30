@@ -262,6 +262,12 @@ void TMR3_GLOBAL_IRQHandler(void)
 void EXINT15_4_IRQHandler(void)
 {
     exti_int++;
+#if defined(SEQURE_4IN1_F421)
+    if ((EXINT->intsts & EXINT_LINE_4) != (uint32_t)RESET) {
+        EXINT->intsts = EXINT_LINE_4;
+        EXINT->inten &= ~EXINT_LINE_4; /* one-shot wake; remain asleep afterwards */
+    }
+#endif
     if ((EXINT->intsts & EXINT_LINE_15) != (uint32_t)RESET) {
         EXINT->intsts = EXINT_LINE_15;
         processDshot();
