@@ -11,6 +11,9 @@
 #define KR_KEY_Enable ((uint16_t)0xCCCC)
 
 #include "peripherals.h"
+#include "at32f421_pwc.h"
+#include "at32f421_exint.h"
+#include "at32f421_scfg.h"
 
 #include "ADC.h"
 #include "common.h"
@@ -20,6 +23,47 @@
 #ifdef USE_LED_STRIP
 #include "WS2812.h"
 #endif
+
+/*
+ * Experimental current-measurement image for SEQURE_4IN1_F421 only.
+ * It intentionally does not initialize the ESC power stage, watchdog,
+ * capture DMA, or motor-control loop. PB4 wakes the core once; the EXINT4
+ * source is then masked so the MCU returns to a stable deep-sleep state.
+ */
+void f421DeepSleepCurrentTest(void)
+{
+    __disable_irq();
+
+    /* Errata workaround: AHB must not be divided when entering deep sleep. */
+    crm_ahb_div_set(CRM_AHB_DIV_1);
+
+    crm_periph_clock_enable(CRM_GPIOB_PERIPH_CLOCK, TRUE);
+    crm_periph_clock_enable(CRM_SCFG_PERIPH_CLOCK, TRUE);
+    crm_periph_clock_enable(CRM_PWC_PERIPH_CLOCK, TRUE);
+
+    /* PB4 is the DShot input on this target. Leave it as a pulled-up GPIO. */
+    gpio_mode_set(GPIOB, GPIO_MODE_INPUT, GPIO_PULL_UP, GPIO_PINS_4);
+    scfg_exint_line_config(SCFG_PORT_SOURCE_GPIOB, SCFG_PINS_SOURCE4);
+
+    /* Both edges permit wake regardless of the DShot idle polarity. */
+    EXINT->inten &= ~EXINT_LINE_4;
+    EXINT->polcfg1 |= EXINT_LINE_4;
+    EXINT->polcfg2 |= EXINT_LINE_4;
+    EXINT->intsts = EXINT_LINE_4;
+    NVIC_ClearPendingIRQ(EXINT15_4_IRQn);
+    NVIC_SetPriority(EXINT15_4_IRQn, 0);
+    NVIC_EnableIRQ(EXINT15_4_IRQn);
+    EXINT->inten |= EXINT_LINE_4;
+
+    /* No periodic tick or watchdog is allowed to wake/reset this test. */
+    SysTick->CTRL = 0;
+    pwc_voltage_regulate_set(PWC_REGULATOR_LOW_POWER);
+
+    __enable_irq();
+    for (;;) {
+        pwc_deep_sleep_mode_enter(PWC_DEEP_SLEEP_ENTER_WFI);
+    }
+}
 
 void initCorePeripherals(void)
 {
