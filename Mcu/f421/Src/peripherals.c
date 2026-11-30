@@ -45,7 +45,8 @@ void f421DeepSleepCurrentTest(void)
     gpio_mode_set(GPIOB, GPIO_MODE_INPUT, GPIO_PULL_UP, GPIO_PINS_4);
     scfg_exint_line_config(SCFG_PORT_SOURCE_GPIOB, SCFG_PINS_SOURCE4);
 
-    /* Both edges permit wake regardless of the DShot idle polarity. */
+    /* Wake on the first DShot edge; the ISR masks EXINT4 so the remaining
+     * edges in this packet cannot repeatedly wake the core. */
     EXINT->inten &= ~EXINT_LINE_4;
     EXINT->polcfg1 |= EXINT_LINE_4;
     EXINT->polcfg2 |= EXINT_LINE_4;
