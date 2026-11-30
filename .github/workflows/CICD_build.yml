@@ -1,5 +1,6 @@
 name: CI Build Linux
 
+# Trigger the experimental F421 deep-sleep build on branch pushes.
 on: 
   push:
     branches: ["main", "experimental/f421-dshot-deepsleep"]
